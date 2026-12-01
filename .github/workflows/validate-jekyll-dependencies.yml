@@ -1,0 +1,24 @@
+name: Jekyll build
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master, fix/jekyll-security-dependencies]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_FROZEN: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler: '2.6.9'
+      - run: bundle install
+      - run: JEKYLL_ENV=production bundle exec jekyll build
+      - run: |
+          test -s _site/index.html
+          test -s _site/feed.xml
