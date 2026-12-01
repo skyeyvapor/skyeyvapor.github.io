@@ -1,25 +1,24 @@
-name: Validate refreshed Jekyll dependencies
+name: Jekyll build
 on:
+  pull_request:
+    branches: [master]
   push:
-    branches: [fix/jekyll-security-dependencies]
+    branches: [master, fix/jekyll-security-dependencies]
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      BUNDLE_FROZEN: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.3'
           bundler: '2.6.9'
-      - name: Resolve dependencies and build the site
-        run: |
-          sed -i 's/~> 3.6.0/~> 3.10.0/; s/~> 0.6/~> 0.17/' Gemfile
-          rm Gemfile.lock
-          bundle lock
-          { echo '```'; cat Gemfile.lock; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          bundle install
-          JEKYLL_ENV=production bundle exec jekyll build
+      - run: bundle install
+      - run: JEKYLL_ENV=production bundle exec jekyll build
+      - run: |
           test -s _site/index.html
           test -s _site/feed.xml
