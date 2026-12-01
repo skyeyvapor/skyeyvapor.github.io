@@ -11,14 +11,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: '3.3'
           bundler: '2.6.9'
       - name: Resolve dependencies and build the site
         run: |
           sed -i 's/~> 3.6.0/~> 3.10.0/; s/~> 0.6/~> 0.17/' Gemfile
           rm Gemfile.lock
           bundle lock
-          cat Gemfile.lock
+          { echo '```'; cat Gemfile.lock; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           bundle install
           JEKYLL_ENV=production bundle exec jekyll build
           test -s _site/index.html
